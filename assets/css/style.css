@@ -373,6 +373,11 @@ button{font-family:inherit;font-size:inherit;}
 .gcount{margin:14px 0 8px;font-size:12.5px;color:#7a5a12;}
 .gcount b{color:#a3231c;font-size:15px;}
 .gcount a{font-weight:bold;}
+.sync{margin:0 0 10px;font-size:12px;padding:4px 10px;border-radius:12px;display:inline-block;
+  background:#e2f3e7;border:1px solid #7db98c;color:#2c6b41;}
+.sync.offline{background:#fdeaea;border-color:#dd9b9b;color:#9b2f2f;}
+.btn.mini{padding:2px 10px;font-size:11.5px;margin-left:8px;letter-spacing:0;box-shadow:none;}
+.btn.mini:disabled{opacity:.6;}
 .glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
 .gitem{position:relative;display:flex;gap:10px;background:#fffdf4;border:1px solid #e0a0a6;border-left:4px solid #c8202a;
   border-radius:4px;padding:10px 12px;box-shadow:1px 2px 5px rgba(0,0,0,.12);}
