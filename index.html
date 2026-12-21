@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>祝问问生日快乐 · 问问的博客</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ===================== SVG 图标库 ===================== -->
+<svg class="svg-defs" aria-hidden="true" focusable="false"><defs>
+
+  <symbol id="i-blog" viewBox="0 0 48 48">
+    <rect x="7" y="7" width="31" height="36" rx="2" fill="#F6ECD5" stroke="#7D0D10" stroke-width="2"/>
+    <rect x="7" y="7" width="31" height="8" fill="#B5121A"/>
+    <rect x="11" y="19" width="23" height="2" fill="#DCC79A"/>
+    <rect x="11" y="25" width="23" height="2" fill="#DCC79A"/>
+    <rect x="11" y="31" width="15" height="2" fill="#DCC79A"/>
+    <path d="M33 32c-1.6-1.8-4.2-1.4-4.2 1.2 0 2.5 4.2 5.4 4.2 5.4s4.2-2.9 4.2-5.4c0-2.6-2.6-3-4.2-1.2z" fill="#D01B1E"/>
+    <rect x="40" y="7" width="4" height="36" fill="#D9A441"/>
+  </symbol>
+
+  <symbol id="i-music" viewBox="0 0 48 48">
+    <rect x="4" y="10" width="40" height="30" rx="3" fill="#2C3E6B" stroke="#E8C15A" stroke-width="2"/>
+    <circle cx="15" cy="30" r="7" fill="#E8C15A"/>
+    <circle cx="33" cy="30" r="7" fill="#E8C15A"/>
+    <circle cx="15" cy="30" r="2" fill="#2C3E6B"/>
+    <circle cx="33" cy="30" r="2" fill="#2C3E6B"/>
+    <rect x="4" y="16" width="40" height="3" fill="#4A63A8"/>
+    <path d="M20 8V3h8v5" fill="#D9A441"/>
+  </symbol>
+
+  <symbol id="i-mail" viewBox="0 0 48 48">
+    <rect x="5" y="12" width="38" height="26" rx="2" fill="#F6ECD5" stroke="#7D0D10" stroke-width="2"/>
+    <path d="M5 13l19 15 19-15" fill="none" stroke="#B5121A" stroke-width="3"/>
+    <path d="M24 24.5l-6 6" fill="none" stroke="#D9A441" stroke-width="2"/>
+    <circle cx="24" cy="24" r="3" fill="#D01B1E"/>
+  </symbol>
+
+  <symbol id="i-cake" viewBox="0 0 48 48">
+    <ellipse cx="24" cy="42" rx="20" ry="4" fill="#C9B583"/>
+    <rect x="6" y="28" width="36" height="13" fill="#F3D9B6" stroke="#B98A24" stroke-width="1.5"/>
+    <rect x="10" y="18" width="28" height="11" fill="#FFE0E0" stroke="#B98A24" stroke-width="1.5"/>
+    <path d="M10 18c4 4 8-4 12 0s8-4 12 0 4 0 4 0v-3H10z" fill="#E0322C"/>
+    <rect x="22" y="6" width="3" height="10" fill="#E8C15A"/>
+    <path d="M23.5 2c2 2 1 4 0 4s-2-2 0-4z" fill="#FFC24D"/>
+  </symbol>
+
+  <symbol id="i-pc" viewBox="0 0 48 48">
+    <rect x="4" y="8" width="40" height="28" rx="2" fill="#D9D9D9" stroke="#5A5A5A" stroke-width="2"/>
+    <rect x="7" y="11" width="34" height="22" fill="#3B6FD4"/>
+    <rect x="10" y="14" width="14" height="3" fill="#9EC4FF"/>
+    <rect x="10" y="20" width="22" height="2" fill="#9EC4FF"/>
+    <rect x="10" y="25" width="18" height="2" fill="#9EC4FF"/>
+    <rect x="16" y="36" width="16" height="5" fill="#C6C6C6" stroke="#5A5A5A" stroke-width="1.5"/>
+    <rect x="10" y="41" width="28" height="4" rx="2" fill="#D9D9D9" stroke="#5A5A5A" stroke-width="1.5"/>
+  </symbol>
+
+  <symbol id="i-trash" viewBox="0 0 48 48">
+    <path d="M11 14h26l-3 30H14z" fill="#B9C3CE" stroke="#5A5A5A" stroke-width="2"/>
+    <rect x="8" y="8" width="32" height="6" rx="2" fill="#D9D9D9" stroke="#5A5A5A" stroke-width="2"/>
+    <rect x="19" y="3" width="10" height="5" rx="2" fill="#D9D9D9" stroke="#5A5A5A" stroke-width="2"/>
+    <path d="M20 20v18M28 20v18" stroke="#8A97A5" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="i-lantern" viewBox="0 0 40 56">
+    <path d="M20 2v6" stroke="#D9A441" stroke-width="2"/>
+    <rect x="13" y="7" width="14" height="4" rx="1" fill="#E8C15A"/>
+    <ellipse cx="20" cy="26" rx="15" ry="17" fill="#D01B1E"/>
+    <ellipse cx="20" cy="26" rx="15" ry="17" fill="none" stroke="#E8C15A" stroke-width="1.5"/>
+    <path d="M20 9c-7 5-7 29 0 34M20 9c7 5 7 29 0 34" fill="none" stroke="#E8C15A" stroke-width="1" opacity=".85"/>
+    <rect x="13" y="40" width="14" height="4" rx="1" fill="#E8C15A"/>
+    <path d="M20 44v8M16 52h8" stroke="#E8C15A" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="i-knot" viewBox="0 0 48 48">
+    <path d="M24 4c3 6 8 8 12 12s4 10 0 14-9 8-12 12c-3-4-8-8-12-12s-4-10 0-14S21 10 24 4z" fill="none" stroke="#C81F26" stroke-width="4"/>
+    <path d="M24 12c2 4 5 5 8 8s2 7 0 9-6 5-8 8c-2-3-5-5-8-8s-2-6 0-9 6-4 8-8z" fill="none" stroke="#E8C15A" stroke-width="2.5"/>
+    <circle cx="24" cy="24" r="3.5" fill="#E8C15A"/>
+    <path d="M20 40l-2 6M24 41v6M28 40l2 6" stroke="#E8C15A" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="i-window" viewBox="0 0 48 48">
+    <g fill="#D01B1E">
+      <circle cx="24" cy="12" r="6"/>
+      <circle cx="24" cy="36" r="6"/>
+      <circle cx="12" cy="24" r="6"/>
+      <circle cx="36" cy="24" r="6"/>
+      <circle cx="24" cy="24" r="9"/>
+    </g>
+    <g fill="#F6ECD5">
+      <path d="M24 8l4 6h-8z"/>
+      <path d="M24 40l4-6h-8z"/>
+      <path d="M8 24l6 4V20z"/>
+      <path d="M40 24l-6 4V20z"/>
+    </g>
+    <circle cx="24" cy="24" r="3" fill="#E8C15A"/>
+  </symbol>
+
+  <symbol id="i-scroll" viewBox="0 0 48 48">
+    <rect x="10" y="12" width="28" height="30" rx="3" fill="#F0DFB8" stroke="#B98A24" stroke-width="2"/>
+    <rect x="8" y="8" width="32" height="6" rx="3" fill="#C81F26" stroke="#8E0F14" stroke-width="1.5"/>
+    <rect x="8" y="36" width="32" height="6" rx="3" fill="#C81F26" stroke="#8E0F14" stroke-width="1.5"/>
+    <path d="M18 19h12M18 25h12M18 31h8" stroke="#A62A22" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="i-camera" viewBox="0 0 48 48">
+    <rect x="4" y="14" width="40" height="26" rx="3" fill="#5A5A5A" stroke="#333" stroke-width="2"/>
+    <rect x="16" y="8" width="14" height="7" rx="2" fill="#5A5A5A" stroke="#333" stroke-width="2"/>
+    <circle cx="24" cy="27" r="9" fill="#C9D6E8" stroke="#333" stroke-width="2"/>
+    <circle cx="24" cy="27" r="4" fill="#3B6FD4"/>
+    <rect x="8" y="18" width="5" height="4" fill="#F2C14E"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 21C6 16.5 2 12.8 2 8.8 2 5.9 4.2 4 6.6 4c1.8 0 3.4 1 4.3 2.4L12 8l1.1-1.6C14 5 15.6 4 17.4 4 19.8 4 22 5.9 22 8.8c0 4-4 7.7-10 12.2z" fill="currentColor"/>
+  </symbol>
+
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.6 5.7 21.3l1.5-7.1L1.8 9.4 9 8.6z" fill="currentColor"/>
+  </symbol>
+
+  <symbol id="i-note" viewBox="0 0 16 16">
+    <path d="M6 12.5V3l8-1.4V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="4.2" cy="12.6" rx="2.6" ry="2.2" fill="currentColor"/>
+    <ellipse cx="12.2" cy="11.2" rx="2.6" ry="2.2" fill="currentColor"/>
+  </symbol>
+
+</defs></svg>
+
+<!-- ===================== 桌面 ===================== -->
+<div id="desktop">
+  <div class="sky"></div>
+  <div class="sun-glow"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <svg class="hills" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+    <path class="hill h3" d="M0 296C170 246 310 330 520 300c210-30 340 58 560 20 170-30 280 6 360-12v212H0z"/>
+    <path class="hill h2" d="M0 358c240-58 380 42 620 2 240-40 360 60 600 20 110-18 170-8 220-16v156H0z"/>
+    <path class="hill h1" d="M0 430c200-38 420 42 700 12 260-28 460 38 740 0v78H0z"/>
+  </svg>
+
+  <div id="icons">
+    <div class="dicon" tabindex="0" data-app="blog" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-blog"/></svg></span>
+      <span class="lbl">生日快乐博客</span>
+    </div>
+    <div class="dicon" tabindex="0" data-app="music" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-music"/></svg></span>
+      <span class="lbl">问问音乐盒</span>
+    </div>
+    <div class="dicon" tabindex="0" data-app="guest" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-mail"/></svg></span>
+      <span class="lbl">留言簿</span>
+    </div>
+    <div class="dicon" tabindex="0" data-app="cake" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-cake"/></svg></span>
+      <span class="lbl">生日蛋糕</span>
+    </div>
+    <div class="dicon" tabindex="0" data-app="pc" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-pc"/></svg></span>
+      <span class="lbl">我的电脑</span>
+    </div>
+    <div class="dicon" tabindex="0" data-app="trash" title="双击打开">
+      <span class="ico"><svg viewBox="0 0 48 48"><use href="#i-trash"/></svg></span>
+      <span class="lbl">回收站</span>
+    </div>
+  </div>
+
+  <div id="desktopHint">双击桌面上的 <b>「生日快乐博客」</b> 图标，进入问问的生日屋 ✦</div>
+
+  <div id="taskbar">
+    <button id="startBtn" class="start-btn" type="button"><span class="flag"></span>开始</button>
+    <div id="startMenu" class="start-menu" hidden>
+      <div class="sm-head">问问的生日屋</div>
+      <ul>
+        <li data-app="blog"><svg viewBox="0 0 48 48"><use href="#i-blog"/></svg>生日快乐博客</li>
+        <li data-app="music"><svg viewBox="0 0 48 48"><use href="#i-music"/></svg>问问音乐盒</li>
+        <li data-app="guest"><svg viewBox="0 0 48 48"><use href="#i-mail"/></svg>留言簿</li>
+        <li data-app="pc"><svg viewBox="0 0 48 48"><use href="#i-pc"/></svg>我的电脑</li>
+        <li class="sm-sep"></li>
+        <li data-act="about"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>关于本站</li>
+      </ul>
+    </div>
+    <div class="task-strip"></div>
+    <div id="tasklist" class="task-list"></div>
+    <div class="tray">
+      <span class="tray-ico" title="提示">🔔</span>
+      <span id="trayClock">00:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 窗口层 ===================== -->
+<div id="winLayer"></div>
+<div id="modalLayer"></div>
+
+<!-- ===================== 开屏模板 ===================== -->
+<template id="tpl-splash">
+  <div class="splash">
+    <div class="sp-bg"></div>
+    <div class="sp-rays"></div>
+    <svg class="sp-lantern l"><use href="#i-lantern"/></svg>
+    <svg class="sp-lantern r"><use href="#i-lantern"/></svg>
+    <svg class="sp-knot"><use href="#i-knot"/></svg>
+    <div class="sp-inner">
+      <p class="sp-top">W E N W E N ' S &nbsp; B I R T H D A Y</p>
+      <h1 class="sp-title">祝问问生日快乐</h1>
+      <p class="sp-sub">二〇二六年 · 千禧年纪念版</p>
+      <div class="sp-bar"><i id="spFill"></i></div>
+      <p class="sp-status"><span id="spText">正在加载美好回忆…</span><span id="spPct">0%</span></p>
+      <button id="spEnter" class="sp-enter" type="button" disabled>进 入 博 客</button>
+    </div>
+    <p class="sp-foot">Made with 2000 年的热情 · 请使用 Internet Explorer 6 观看效果最佳</p>
+  </div>
+</template>
+
+<!-- ===================== 博客模板 ===================== -->
+<template id="tpl-blog">
+<div class="blog" id="blogRoot">
+
+  <!-- 左侧红锦缎 -->
+  <aside class="silk left">
+    <div class="silk-vert"><span>祝 问 问 生 日 快 乐</span></div>
+    <svg class="silk-deco a"><use href="#i-lantern"/></svg>
+    <svg class="silk-deco b"><use href="#i-knot"/></svg>
+  </aside>
+
+  <div class="blog-main">
+
+    <!-- 顶部横幅 -->
+    <header class="banner">
+      <div class="bulbs"></div>
+      <div class="winflowers">
+        <svg viewBox="0 0 48 48"><use href="#i-window"/></svg>
+        <svg viewBox="0 0 48 48"><use href="#i-window"/></svg>
+        <svg viewBox="0 0 48 48"><use href="#i-window"/></svg>
+        <svg viewBox="0 0 48 48"><use href="#i-window"/></svg>
+        <svg viewBox="0 0 48 48"><use href="#i-window"/></svg>
+      </div>
+      <svg class="banner-lantern l"><use href="#i-lantern"/></svg>
+      <svg class="banner-lantern r"><use href="#i-lantern"/></svg>
+      <h1 class="banner-title">问问的生日屋</h1>
+      <p class="banner-sub">WENWEN'S BIRTHDAY BLOG · 2000 STYLE</p>
+      <div class="marquee"><div class="marquee-inner"><span>★★ 欢迎来到问问的博客 ★★ 今天是我的生日 ★★ 祝你生日快乐 ★★ 记得上传照片、留下留言 ★★ 左边小喇叭里有惊喜 ★★ ★★ 欢迎欢迎欢迎 ★★</span></div></div>
+    </header>
+
+    <div class="blog-grid">
+
+      <!-- ============ 侧栏 ============ -->
+      <aside class="side">
+        <div class="card profile">
+          <div class="avatar">问</div>
+          <div class="profile-txt">
+            <b>问问</b>
+            <span>今天是我的生日！</span>
+            <span class="lv">Blog Level: ★★★</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><svg viewBox="0 0 16 16"><use href="#i-note"/></svg>导航菜单</div>
+          <ul class="nav">
+            <li><a href="#post-hello">▶ 寿星驾到</a></li>
+            <li><a href="#post-album">▶ 相片簿（传照片）</a></li>
+            <li><a href="#post-guest">▶ 留言簿（写留言）</a></li>
+            <li><a href="#post-fortune">▶ 抽签许愿</a></li>
+            <li><a href="#post-about">▶ 关于问问</a></li>
+            <li><a href="#post-thanks">▶ 鸣谢名单</a></li>
+          </ul>
+        </div>
+
+        <div class="card mp3" id="mp3Card">
+          <div class="card-h"><svg viewBox="0 0 16 16"><use href="#i-note"/></svg>问问音乐盒</div>
+          <div class="mp3-screen">
+            <div class="mp3-title" id="mp3Title">生日快乐</div>
+            <div class="mp3-track"><i id="mp3Fill"></i></div>
+            <div class="mp3-time"><span id="mp3Now">0:00</span><span id="mp3All">0:00</span></div>
+          </div>
+          <ol class="playlist" id="playlist"></ol>
+          <div class="mp3-ctrl">
+            <button type="button" data-mp="prev" title="上一首">◀◀</button>
+            <button type="button" data-mp="play" class="play" title="播放/暂停">▶</button>
+            <button type="button" data-mp="next" title="下一首">▶▶</button>
+            <button type="button" data-mp="stop" title="停止">■</button>
+          </div>
+          <p class="mp3-hint">♪ 全部为芯片合成旋律，怀旧音轨</p>
+        </div>
+
+        <div class="card counter">
+          <div class="card-h">◎ 访问统计</div>
+          <div class="cnt-row"><span>今日访客</span><b id="cntToday">0</b></div>
+          <div class="cnt-row"><span>总访问量</span><b id="cntAll">0</b></div>
+          <div class="cnt-row"><span>你是第</span><b id="cntNth">1</b><span>位访客</span></div>
+          <div class="cnt-bar"><i id="cntBar"></i></div>
+          <p class="cnt-note" id="cntNote">已有 1 位朋友来过小屋</p>
+        </div>
+
+        <div class="card links">
+          <div class="card-h">★ 友情链接</div>
+          <ul>
+            <li><a href="#post-thanks">▶ 陈老师的博客</a></li>
+            <li><a href="#post-album">▶ 动态素材网</a></li>
+            <li><a href="#post-fortune">▶ 动画世界</a></li>
+            <li><a href="#post-guest">▶ 音乐天堂</a></li>
+            <li><a href="#post-hello">▶ 同窗录</a></li>
+          </ul>
+        </div>
+
+        <div class="ad-banner">
+          <span>此处招租</span>
+          <small>88×31</small>
+        </div>
+      </aside>
+
+      <!-- ============ 正文 ============ -->
+      <main class="posts">
+
+        <!-- 开场 -->
+        <article class="post" id="post-hello">
+          <h2 class="post-h"><svg viewBox="0 0 16 16"><use href="#i-note"/></svg>寿星驾到 · 问问的生日</h2>
+          <div class="post-b">
+            <p class="hello">亲爱的朋友们，欢迎来到<b>问问</b>的生日屋！今天是我最期待的日子，屋里挂满了红灯笼，桌上摆好了蛋糕，就等你们来。</p>
+            <div class="cake-row">
+              <svg class="big-cake" viewBox="0 0 48 48"><use href="#i-cake"/></svg>
+              <div class="cake-info">
+                <p class="cake-line">今日主角：<b>问问</b>（川大某位不肯透露年龄的小朋友）</p>
+                <p class="cake-line">生日倒计时：<b id="cdText" class="cd-text">今天就是生日！</b></p>
+                <p class="cake-line">已收到祝福：<b id="blessCount">0</b> 条 · 已收到照片：<b id="photoCount">0</b> 张</p>
+                <div class="btn-row">
+                  <button class="btn red" id="btnSong" type="button">♪ 播放生日歌</button>
+                  <button class="btn gold" id="btnWish" type="button">✦ 一键许愿</button>
+                  <button class="btn cream" id="btnTop" type="button">▲ 回到顶部</button>
+                </div>
+              </div>
+            </div>
+            <p class="tip-line">小提示：写留言请到「留言簿」，传照片请到「相片簿」，都在左边导航能找到 —— <span class="hl">留言和照片会保存在这台电脑上</span>。</p>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+        <!-- 相片簿 -->
+        <article class="post" id="post-album">
+          <h2 class="post-h"><svg viewBox="0 0 48 48"><use href="#i-camera"/></svg>相片簿 · 请上传你们的照片</h2>
+          <div class="post-b">
+            <p class="hello">下面是大家一起攒起来的照片。选好图，点下面的按钮，把你们的照片放进这个相片簿里吧！</p>
+            <div class="upload-zone" id="albumZone" tabindex="0">
+              <svg viewBox="0 0 48 48"><use href="#i-camera"/></svg>
+              <p><b>点击这里</b> 或把照片拖进来</p>
+              <small>支持 JPG / PNG / GIF 多选，自动压缩到 900px 内</small>
+            </div>
+            <input type="file" id="albumInput" accept="image/*" multiple hidden>
+            <div class="film-grid" id="albumGrid"></div>
+            <p class="album-empty" id="albumEmpty">相片簿还空着，等第一位朋友来放照片 ✦</p>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+        <!-- 留言簿 -->
+        <article class="post" id="post-guest">
+          <h2 class="post-h"><svg viewBox="0 0 48 48"><use href="#i-mail"/></svg>留言簿 · 写下你的祝福</h2>
+          <div class="post-b">
+            <p class="hello">留个名字，写句想说的话，可以再配一张你的照片。这些祝福会一直留在这台电脑上，不会消失。</p>
+
+            <form class="gform" id="guestForm" autocomplete="off">
+              <div class="gf-row">
+                <label>你的名字
+                  <input type="text" id="gName" maxlength="16" placeholder="怎么称呼你？" required>
+                </label>
+                <label>头像
+                  <select id="gFace">
+                    <option value="😀">😀</option>
+                    <option value="🎉">🎉</option>
+                    <option value="🥳">🥳</option>
+                    <option value="🧧">🧧</option>
+                    <option value="🏮">🏮</option>
+                    <option value="🍰">🍰</option>
+                    <option value="💐">💐</option>
+                    <option value="🐱">🐱</option>
+                  </select>
+                </label>
+                <label>祝福标签
+                  <select id="gTag">
+                    <option>生日快乐</option>
+                    <option>万事如意</option>
+                    <option>学业有成</option>
+                    <option>笑口常开</option>
+                    <option>平安喜乐</option>
+                    <option>吃好睡好</option>
+                    <option>才貌双全</option>
+                    <option>早日脱单</option>
+                  </select>
+                </label>
+              </div>
+              <label class="gf-area">想说的话
+                <textarea id="gText" rows="4" maxlength="200" placeholder="今天最想对问问说的一句是……" required></textarea>
+              </label>
+              <div class="gf-row gf-file">
+                <label>配图（可选，最多 3 张）
+                  <input type="file" id="gFiles" accept="image/*" multiple>
+                </label>
+                <div class="gf-preview" id="gPreview"></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn red big" id="gSubmit" type="submit">提 交 留 言</button>
+                <button class="btn cream" id="gReset" type="button">清空重来</button>
+              </div>
+            </form>
+
+            <div class="gcount">共 <b id="gTotal">0</b> 条留言 · 最新 3 条 <a href="#gList">↓</a></div>
+            <ul class="glist" id="gList"></ul>
+            <p class="gempty" id="gEmpty">还没有人留言，快来抢第一条！</p>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+        <!-- 抽签 -->
+        <article class="post" id="post-fortune">
+          <h2 class="post-h"><svg viewBox="0 0 48 48"><use href="#i-scroll"/></svg>抽签许愿 · 今日运势</h2>
+          <div class="post-b">
+            <p class="hello">在生日之前，抽一签看看今天运气如何？抽到上上签记得请我吃蛋糕。</p>
+            <div class="fortune">
+              <div class="fortune-box">
+                <p class="f-rank" id="fRank">— — —</p>
+                <p class="f-word" id="fWord">点下面的签筒</p>
+                <p class="f-note" id="fNote">诚心默念你的愿望，再抽一次试试。</p>
+              </div>
+              <button class="btn gold big" id="btnFortune" type="button">抽 一 签</button>
+            </div>
+            <div class="wish-grid" id="wishGrid"></div>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+        <!-- 关于 -->
+        <article class="post" id="post-about">
+          <h2 class="post-h"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg>关于问问</h2>
+          <div class="post-b">
+            <p class="hello">问问是一名普通的大学生，唯一的爱好是<span class="hl">折腾网页、收集表情包、给别人写评语</span>。这个博客是千禧年风格的返场之作，代码全部手写，连音效都是芯片合成的。</p>
+            <ul class="about-list">
+              <li><b>Favorite Color</b>：红 / 金</li>
+              <li><b>Birthday Motto</b>：愿你三冬暖，愿你春不寒</li>
+              <li><b>Blog Since</b>：2000 年（模拟）</li>
+              <li><b>Best Browser</b>：IE6 / 千年IE / 任何能跑 JS 的浏览器</li>
+            </ul>
+            <div class="btn-row"><button class="btn cream" id="btnEgg" type="button">🎁 点我看看彩蛋</button></div>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+        <!-- 鸣谢 -->
+        <article class="post" id="post-thanks">
+          <h2 class="post-h"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg>鸣谢名单</h2>
+          <div class="post-b">
+            <p class="hello">谢谢每一位点开这个页面、留下只言片语的朋友。名单会随着留言一起变长。</p>
+            <div class="thanks" id="thanksBox"></div>
+          </div>
+          <div class="ribbon-bar"><span>Happy Birthday · 问问</span></div>
+        </article>
+
+      </main>
+    </div>
+
+    <footer class="blog-foot">
+      <p class="bf-top"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg> 祝问问生日快乐 · 2026 · 愿你岁岁有今日</p>
+      <p>Best viewed in 800 × 600 · 建议使用 Internet Explorer 6 浏览器浏览本页</p>
+      <p>© 2000-2026 问问的生日博客 · Powered by 手写 HTML &amp; 千禧年情怀 · 今日访客 <b id="footToday">0</b> 位</p>
+    </footer>
+  </div>
+
+  <!-- 右侧红锦缎 -->
+  <aside class="silk right">
+    <div class="silk-vert"><span>HAPPY BIRTHDAY · WENWEN</span></div>
+    <svg class="silk-deco a"><use href="#i-lantern"/></svg>
+    <svg class="silk-deco b"><use href="#i-window"/></svg>
+  </aside>
+
+  <canvas id="fxCanvas" class="fx-canvas"></canvas>
+</div>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" type="button" aria-label="关闭">×</button>
+  <img alt="照片预览">
+</div>
+</template>
+
+<!-- ===================== 音乐盒窗口模板 ===================== -->
+<template id="tpl-music">
+<div class="musicwin">
+  <div class="mw-head">
+    <svg viewBox="0 0 48 48"><use href="#i-music"/></svg>
+    <b>问问音乐盒</b>
+    <span>千禧年芯片合成版</span>
+  </div>
+  <div class="mw-now">
+    <div class="mw-disc"><i></i></div>
+    <div class="mw-info">
+      <p class="mw-title" id="mwTitle">生日快乐</p>
+      <div class="mw-track"><i id="mwFill"></i></div>
+      <p class="mw-time"><span id="mwNow">0:00</span> / <span id="mwAll">0:00</span></p>
+    </div>
+  </div>
+  <ol class="mw-list" id="mwList"></ol>
+  <div class="mw-ctrl">
+    <button type="button" data-mp="prev">◀◀</button>
+    <button type="button" data-mp="play" class="play">▶</button>
+    <button type="button" data-mp="next">▶▶</button>
+    <button type="button" data-mp="stop">■</button>
+  </div>
+</div>
+</template>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
