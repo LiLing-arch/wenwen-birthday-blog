@@ -363,7 +363,9 @@
         <article class="post" id="post-guest">
           <h2 class="post-h"><svg viewBox="0 0 48 48"><use href="#i-mail"/></svg>留言簿 · 写下你的祝福</h2>
           <div class="post-b">
-            <p class="hello">留个名字，写句想说的话，可以再配一张你的照片。这些祝福会一直留在这台电脑上，不会消失。</p>
+            <p class="hello">留个名字，写句想说的话，可以再配一张你的照片。留言会传到云端，<b>所有来这个博客的朋友都能看到</b>（没网时会自动存回本机）。</p>
+
+            <p class="sync" id="syncState">☁ 云端同步中 · 大家都看得到</p>
 
             <form class="gform" id="guestForm" autocomplete="off">
               <div class="gf-row">
@@ -410,7 +412,9 @@
               </div>
             </form>
 
-            <div class="gcount">共 <b id="gTotal">0</b> 条留言 · 最新 3 条 <a href="#gList">↓</a></div>
+            <div class="gcount">共 <b id="gTotal">0</b> 条留言 · 最新 3 条 <a href="#gList">↓</a>
+              <button class="btn cream mini" id="gRefresh" type="button">↻ 刷新留言</button>
+            </div>
             <ul class="glist" id="gList"></ul>
             <p class="gempty" id="gEmpty">还没有人留言，快来抢第一条！</p>
           </div>
