@@ -35,6 +35,129 @@ function toast(msg) {
   t._tm = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+/* ---------------------------------------------------------------- 云端：Supabase */
+/* 只使用 publishable key（Supabase 新版的「公开可发布」公钥，本来就是给前端用的）。
+   没配 key 或请求失败时，会自动退回本地存储模式，网站照常可用。 */
+const SUPABASE = {
+  url:    'https://tmmrulmymzffrmnkozvd.supabase.co',
+  key:    'sb_publishable_hiPnOUgd78SlvRv5ELAtMg_vq28jHdo',
+  bucket: 'birthday-photos'
+};
+/* 每台浏览器一个随机身份标识：只有本人能删自己的留言/照片 */
+const AUTHOR_ID = (function () {
+  let id = LS.get('wenwen_author_id', '');
+  if (!id) {
+    id = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    LS.set('wenwen_author_id', id);
+  }
+  return id;
+})();
+
+const SB = (SUPABASE.url && SUPABASE.key) ? (function () {
+  const U = SUPABASE.url, K = SUPABASE.key, B = SUPABASE.bucket;
+  const H = json => {
+    const h = { apikey: K, Authorization: 'Bearer ' + K, 'x-author-id': AUTHOR_ID };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  };
+  async function api(path, opt) {
+    opt = opt || {};
+    const res = await fetch(U + path, {
+      method: opt.method || 'GET',
+      headers: Object.assign(H(!!opt.json), opt.headers || {}),
+      body: opt.body
+    });
+    if (!res.ok) {
+      let t = ''; try { t = await res.text(); } catch (e) {}
+      throw new Error('Supabase ' + res.status + ' ' + t.slice(0, 180));
+    }
+    const ct = res.headers.get('content-type') || '';
+    return (ct.indexOf('json') >= 0) ? res.json() : res.text();
+  }
+  const pubUrl = p => U + '/storage/v1/object/public/' + B + '/' + p;
+  const safeName = n => String(n || 'photo.jpg').replace(/[^\w.\-]/g, '_');
+  const fmt = iso => {
+    const d = new Date(iso);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+           pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  };
+  return {
+    enabled: true,
+    async listMessages() {
+      const msgs = await api('/rest/v1/messages?select=*&order=created_at.desc&limit=200');
+      const phs  = await api('/rest/v1/photos?select=*&kind=eq.msg&order=created_at.asc&limit=800');
+      const byMsg = {};
+      (phs || []).forEach(p => { (byMsg[p.message_id] = byMsg[p.message_id] || []).push(p); });
+      return (msgs || []).map(m => ({
+        id: m.id, name: m.name, face: m.face || '😀', tag: m.tag || '生日快乐',
+        text: m.body, ts: Date.parse(m.created_at), timeStr: fmt(m.created_at),
+        authorId: m.author_id || '',
+        photos: (byMsg[m.id] || []).map(p => p.path ? pubUrl(p.path) : p.data_url).filter(Boolean)
+      }));
+    },
+    async addMessage(m, files) {
+      const rows = await api('/rest/v1/messages', {
+        method: 'POST', json: true, headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ name: m.name, face: m.face, tag: m.tag, body: m.text, author_id: AUTHOR_ID })
+      });
+      const id = rows && rows[0] ? rows[0].id : null;
+      const urls = [];
+      for (const f of (files || [])) {
+        const path = AUTHOR_ID + '/msg/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '-' + safeName(f.name);
+        await api('/storage/v1/object/' + B + '/' + path, {
+          method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: f.blob
+        });
+        await api('/rest/v1/photos', {
+          method: 'POST', json: true,
+          body: JSON.stringify({ path: path, kind: 'msg', message_id: id, author_id: AUTHOR_ID })
+        });
+        urls.push(pubUrl(path));
+      }
+      return { id: id, photos: urls };
+    },
+    async removeMessage(id) {
+      let rows = [];
+      try { rows = await api('/rest/v1/photos?select=path&message_id=eq.' + id); } catch (e) {}
+      await api('/rest/v1/messages?id=eq.' + id, { method: 'DELETE' });
+      for (const p of (rows || [])) {
+        if (p.path) { try { await api('/storage/v1/object/' + B + '/' + p.path, { method: 'DELETE' }); } catch (e) {} }
+      }
+    },
+    async listAlbum() {
+      const rows = await api('/rest/v1/photos?select=*&kind=eq.album&order=created_at.desc&limit=300');
+      return (rows || []).map(p => ({
+        pid: p.id, name: p.path ? p.path.split('/').pop() : '照片', path: p.path || '',
+        ts: Date.parse(p.created_at), url: p.path ? pubUrl(p.path) : p.data_url
+      })).filter(p => p.url);
+    },
+    async addAlbumPhoto(file) {
+      const path = AUTHOR_ID + '/album/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '-' + safeName(file.name);
+      await api('/storage/v1/object/' + B + '/' + path, {
+        method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: file.blob
+      });
+      const rows = await api('/rest/v1/photos', {
+        method: 'POST', json: true, headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ path: path, kind: 'album', author_id: AUTHOR_ID })
+      });
+      return { pid: rows && rows[0] ? rows[0].id : null, name: file.name, path: path, ts: Date.now(), url: pubUrl(path) };
+    },
+    async removeAlbumPhoto(item) {
+      if (item.pid) await api('/rest/v1/photos?id=eq.' + item.pid, { method: 'DELETE' });
+      if (item.path) { try { await api('/storage/v1/object/' + B + '/' + item.path, { method: 'DELETE' }); } catch (e) {} }
+      else if (item.url && item.url.indexOf('/storage/v1/object/public/') >= 0) {
+        const p = item.url.split('/storage/v1/object/public/' + B + '/')[1];
+        if (p) { try { await api('/storage/v1/object/' + B + '/' + p, { method: 'DELETE' }); } catch (e) {} }
+      }
+    },
+    async readCounter() {
+      const rows = await api('/rest/v1/visit_counter?id=eq.1&select=*');
+      const c = rows && rows[0];
+      return c ? { all: Number(c.visits) || 0, day: Number(c.today_count) || 0, nth: Number(c.visits) || 0 } : null;
+    },
+    async bumpCounter(today) { await api('/rest/v1/rpc/bump_counter', { method: 'POST', json: true, body: JSON.stringify({ p_today: today }) }); }
+  };
+})() : null;
+
 /* ---------------------------------------------------------------- 存储层 */
 /* 图片：优先 IndexedDB；file:// 协议下浏览器禁用 IndexedDB，自动降级到 localStorage */
 const IS_FILE = location.protocol === 'file:';
@@ -540,6 +663,25 @@ function initBlog(body) {
   /* --- 计数器 --- */
   renderCounters();
 
+  /* --- 云端同步：状态灯 + 手动刷新 + 定时刷新 --- */
+  setSyncState(root, SB ? 'online' : 'offline');
+  const refreshBtn = $('#gRefresh', root);
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', async () => {
+      refreshBtn.disabled = true; refreshBtn.textContent = '↻ 刷新中…';
+      await renderGuestbook(root);
+      await renderAlbum(root);
+      refreshBtn.disabled = false; refreshBtn.textContent = '↻ 刷新留言';
+    });
+  }
+  if (SB) {
+    setInterval(() => {
+      if (document.hidden) return;
+      renderGuestbook(root);
+      renderAlbum(root);
+    }, 20000);
+  }
+
   /* --- 倒计时 --- */
   const cd = $('#cdText', root);
   if (cd) {
@@ -638,12 +780,17 @@ function initBlog(body) {
 }
 
 /* ---------------------------------------------------------------- 计数器 */
-function renderCounters() {
-  const c = LS.get(K_CNT, { all: 0, day: 0, dayStr: '', nth: 0 });
+async function renderCounters() {
   const d = new Date(), ds = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  if (c.dayStr !== ds) { c.day = 0; c.dayStr = ds; }
-  c.all = (c.all || 0) + 1; c.day = (c.day || 0) + 1; c.nth = (c.nth || 0) + 1;
-  LS.set(K_CNT, c);
+  let c = null;
+  try {
+    await Store.bumpCounter(ds);
+    c = await Store.readCounter();
+  } catch (e) {
+    console.warn(e);
+    c = await LocalStore.bumpCounter();
+  }
+  if (!c) return;
   const set = (id, v) => { const e = document.getElementById(id); if (e) animateNum(e, v); };
   set('cntToday', c.day); set('cntAll', c.all); set('cntNth', c.nth);
   set('footToday', c.day);
@@ -663,19 +810,93 @@ function animateNum(el, to) {
   }, stepMs);
 }
 
-/* ---------------------------------------------------------------- 留言簿 */
-function readMessages() { return LS.get(K_MSG, []) || []; }
-function writeMessages(list) { return LS.set(K_MSG, list); }
+/* ---------------------------------------------------------------- 本地模式（云端不可用时兜底） */
+const LocalStore = {
+  enabled: false,
+  async listMessages() {
+    const list = LS.get(K_MSG, []) || [];
+    return list.map(m => ({
+      id: m.id, name: m.name, face: m.face || '😀', tag: m.tag || '生日快乐',
+      text: m.text, ts: m.ts || 0, timeStr: m.timeStr || '', authorId: 'local',
+      photos: (m.photos || []).map(id => (PHOTOS[id] || {}).data).filter(Boolean)
+    }));
+  },
+  async addMessage(m, files) {
+    const ids = [];
+    for (const f of (files || [])) {
+      const id = uid();
+      await PhotoStore.put({ id: id, data: f.dataUrl, ts: Date.now(), kind: 'msg' });
+      ids.push(id);
+    }
+    await refreshPhotos();
+    const rec = { id: uid(), name: m.name, face: m.face, tag: m.tag, text: m.text,
+                  photos: ids, ts: Date.now(), timeStr: m.timeStr };
+    const list = LS.get(K_MSG, []) || [];
+    list.unshift(rec);
+    LS.set(K_MSG, list);
+    return { id: rec.id, photos: ids.map(i => (PHOTOS[i] || {}).data).filter(Boolean) };
+  },
+  async removeMessage(id) {
+    const list = LS.get(K_MSG, []) || [];
+    const rec = list.filter(x => x.id === id)[0];
+    if (rec) for (const p of (rec.photos || [])) await PhotoStore.del(p);
+    LS.set(K_MSG, list.filter(x => x.id !== id));
+    await refreshPhotos();
+  },
+  async listAlbum() {
+    const album = LS.get(K_ALBUM, []) || [];
+    return album.map(it => ({ pid: it.pid, name: it.name || '照片', ts: it.ts || 0, url: (PHOTOS[it.pid] || {}).data }))
+                 .filter(it => it.url);
+  },
+  async addAlbumPhoto(file) {
+    const pid = uid();
+    await PhotoStore.put({ id: pid, data: file.dataUrl, ts: Date.now(), kind: 'album' });
+    await refreshPhotos();
+    const album = LS.get(K_ALBUM, []) || [];
+    album.unshift({ pid: pid, name: file.name, ts: Date.now() });
+    LS.set(K_ALBUM, album);
+    return { pid: pid, name: file.name, ts: Date.now(), url: file.dataUrl };
+  },
+  async removeAlbumPhoto(item) {
+    if (item.pid) await PhotoStore.del(item.pid);
+    LS.set(K_ALBUM, (LS.get(K_ALBUM, []) || []).filter(x => x.pid !== item.pid));
+    await refreshPhotos();
+  },
+  async readCounter() {
+    const c = LS.get(K_CNT, { all: 0, day: 0, dayStr: '', nth: 0 });
+    return { all: c.all || 0, day: c.day || 0, nth: c.nth || 0 };
+  },
+  async bumpCounter() {
+    const c = LS.get(K_CNT, { all: 0, day: 0, dayStr: '', nth: 0 });
+    const d = new Date(), ds = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    if (c.dayStr !== ds) { c.day = 0; c.dayStr = ds; }
+    c.all = (c.all || 0) + 1; c.day = (c.day || 0) + 1; c.nth = (c.nth || 0) + 1;
+    LS.set(K_CNT, c);
+    return c;
+  }
+};
+const Store = SB || LocalStore;
 
-function renderGuestbook(root) {
+/* ---------------------------------------------------------------- 留言簿 */
+let MSG_CACHE = [];
+
+async function renderGuestbook(root) {
   const list = $('#gList', root);
   if (!list) return;
-  const msgs = readMessages();
+  let msgs = [];
+  try {
+    msgs = await Store.listMessages();
+    setSyncState(root, 'online');
+  } catch (e) {
+    console.warn(e);
+    msgs = await LocalStore.listMessages();
+    setSyncState(root, 'offline');
+  }
+  MSG_CACHE = msgs;
   list.innerHTML = '';
-  $('#gTotal', root).textContent = msgs.length;
-  $('#blessCount', root).textContent = msgs.length;
-  const emptyHint = $('#gEmpty', root);
-  if (emptyHint) emptyHint.style.display = 'none';
+  const gTotal = $('#gTotal', root); if (gTotal) gTotal.textContent = msgs.length;
+  const bc = $('#blessCount', root); if (bc) bc.textContent = msgs.length;
+  const emptyHint = $('#gEmpty', root); if (emptyHint) emptyHint.style.display = 'none';
 
   /* 留言簿空时，展示问问自己的开场白 */
   const shown = msgs.length ? msgs : [{
@@ -687,7 +908,8 @@ function renderGuestbook(root) {
   shown.forEach(m => {
     const li = document.createElement('li');
     li.className = 'gitem';
-    const photos = (m.photos || []).map(id => PHOTOS[id]).filter(Boolean);
+    const photos = (m.photos || []).filter(Boolean);
+    const mine = m.seed || !Store.enabled || (m.authorId || '') === AUTHOR_ID;
     li.innerHTML =
       '<div class="g-face">' + (m.face || '😀') + '</div>' +
       '<div class="g-main"><div class="g-top">' +
@@ -695,15 +917,17 @@ function renderGuestbook(root) {
         '<span class="g-tag">' + esc(m.tag || '生日快乐') + '</span>' +
         '<span class="g-time">' + esc(m.timeStr || '') + '</span></div>' +
       '<p class="g-text">' + esc(m.text) + '</p>' +
-      (photos.length ? '<div class="g-imgs">' + photos.map(p => '<img src="' + p.data + '" alt="留言配图">').join('') + '</div>' : '') +
+      (photos.length ? '<div class="g-imgs">' + photos.map(u => '<img src="' + u + '" alt="留言配图">').join('') + '</div>' : '') +
       '</div>' +
-      (m.seed ? '' : '<span class="g-del" title="删除">✕</span>');
-    if (!m.seed) {
+      (mine ? '<span class="g-del" title="删除">✕</span>' : '');
+    if (mine) {
       li.querySelector('.g-del').addEventListener('click', async () => {
         if (!confirm('删除「' + m.name + '」的这条留言？')) return;
-        for (const id of (m.photos || [])) await PhotoStore.del(id);
-        writeMessages(readMessages().filter(x => x.id !== m.id));
-        renderGuestbook(root); renderThanks(root); updatePhotoCount(root);
+        try { await Store.removeMessage(m.id); }
+        catch (e) { console.warn(e); toast('删除失败：' + (e && e.message ? e.message : '未知错误')); }
+        await renderGuestbook(root);
+        renderThanks(root);
+        updatePhotoCount(root);
       });
     }
     li.querySelectorAll('.g-imgs img').forEach(img => {
@@ -716,20 +940,28 @@ function renderGuestbook(root) {
   updatePhotoCount(root);
 }
 
-function updatePhotoCount(root) {
-  const album = LS.get(K_ALBUM, []) || [];
-  const total = Object.keys(PHOTOS).length;
+async function updatePhotoCount(root) {
   const el = $('#photoCount', root);
-  if (el) el.textContent = total;
+  if (!el) return;
+  let total = MSG_CACHE.reduce((s, m) => s + (m.photos ? m.photos.length : 0), 0);
+  try { total += (await Store.listAlbum()).length; } catch (e) {}
+  el.textContent = total;
 }
 
 function renderThanks(root) {
   const box = $('#thanksBox', root);
   if (!box) return;
-  const msgs = readMessages();
   const names = ['爸爸妈妈', '同窗好友'];
-  msgs.forEach(m => names.push(m.name));
+  MSG_CACHE.forEach(m => names.push(m.name));
   box.innerHTML = names.map(n => '<span>' + esc(n) + '</span>').join('');
+}
+
+/* 同步状态小标 */
+function setSyncState(root, state) {
+  const el = $('#syncState', root);
+  if (!el) return;
+  if (state === 'online') { el.textContent = '☁ 云端同步中 · 大家都看得到'; el.className = 'sync online'; }
+  else { el.textContent = '⚠ 云端没连上，已切回本地模式'; el.className = 'sync offline'; }
 }
 
 function esc(s) {
@@ -762,82 +994,79 @@ function initGuestForm(root) {
     const text = $('#gText', root).value.trim();
     if (!name || !text) { alert('名字和留言都要写哦～'); return; }
     const btn = $('#gSubmit', root);
-    btn.disabled = true; btn.textContent = '正在保存…';
-    const ids = [];
-    try {
-      for (const f of picked) {
-        const data = await shrinkImage(f);
-        const id = uid();
-        await PhotoStore.put({ id: id, data: data, ts: Date.now(), kind: 'msg' });
-        ids.push(id);
-      }
-    } catch (err) { console.warn(err); toast(err && err.message ? err.message : '配图没存上，留言已保存'); }
+    btn.disabled = true; btn.textContent = '正在上传…';
+    const files = [];
+    for (const f of picked) {
+      try {
+        const sh = await shrinkImage(f);
+        files.push({ name: f.name || 'photo.jpg', dataUrl: sh.dataUrl, blob: sh.blob });
+      } catch (err) { console.warn(err); }
+    }
     const d = new Date();
     const msg = {
-      id: uid(), name: name, text: text,
+      name: name, text: text,
       face: $('#gFace', root).value, tag: $('#gTag', root).value,
-      photos: ids, ts: Date.now(),
       timeStr: d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes())
     };
-    const list = readMessages(); list.unshift(msg); writeMessages(list);
-    await refreshPhotos();
+    let online = Store.enabled;
+    try {
+      await Store.addMessage(msg, files);
+    } catch (err) {
+      console.warn(err);
+      online = false;
+      toast('云端没写进去，已存到本地：' + (err && err.message ? err.message : '网络异常'));
+      await LocalStore.addMessage(msg, files);
+    }
     form.reset(); picked = []; preview.innerHTML = '';
     btn.disabled = false; btn.textContent = '提 交 留 言';
-    renderGuestbook(root);
+    await renderGuestbook(root);
     Sound.pop();
-    toast('留言已保存到这台电脑 ✦');
+    toast(online ? '留言已上传云端，大家都能看到啦 ✦' : '留言已保存到这台电脑 ✦');
     burstConfetti(root, .5, 0);
   });
 }
 
 /* ---------------------------------------------------------------- 相片簿 */
-function readAlbum() { return LS.get(K_ALBUM, []) || []; }
-
-function renderAlbum(root) {
+async function renderAlbum(root) {
   const grid = $('#albumGrid', root);
   if (!grid) return;
-  const album = readAlbum();
+  let album = [];
+  try { album = await Store.listAlbum(); }
+  catch (e) { console.warn(e); album = await LocalStore.listAlbum(); }
   grid.innerHTML = '';
   album.forEach(item => {
-    const p = PHOTOS[item.pid];
-    if (!p) return;
     const fig = document.createElement('figure');
     fig.className = 'film-item';
-    fig.innerHTML = '<img src="' + p.data + '" alt="照片"><figcaption>' + esc(item.name || '照片') + '</figcaption>' +
+    fig.innerHTML = '<img src="' + item.url + '" alt="照片"><figcaption>' + esc(item.name || '照片') + '</figcaption>' +
                     '<span class="film-del" title="删除">✕</span>';
-    fig.querySelector('img').addEventListener('click', () => openLightbox(root, p.data));
+    fig.querySelector('img').addEventListener('click', () => openLightbox(root, item.url));
     fig.querySelector('.film-del').addEventListener('click', async () => {
       if (!confirm('删除这张照片？')) return;
-      await PhotoStore.del(item.pid);
-      writeAlbum(readAlbum().filter(x => x.pid !== item.pid));
-      await refreshPhotos();
-      renderAlbum(root); updatePhotoCount(root);
+      try { await Store.removeAlbumPhoto(item); }
+      catch (e) { console.warn(e); toast('删除失败：' + (e && e.message ? e.message : '未知错误')); }
+      await renderAlbum(root);
+      updatePhotoCount(root);
     });
     grid.appendChild(fig);
   });
   const empty = $('#albumEmpty', root);
   if (empty) empty.style.display = album.length ? 'none' : '';
 }
-function writeAlbum(l) { return LS.set(K_ALBUM, l); }
 
 async function addAlbumPhotos(root, files) {
-  const album = readAlbum();
   let ok = 0;
   for (const f of files) {
     try {
-      const data = await shrinkImage(f, 1000);
-      const pid = uid();
-      await PhotoStore.put({ id: pid, data: data, ts: Date.now(), kind: 'album' });
-      album.unshift({ pid: pid, name: f.name || '照片', ts: Date.now() });
+      const sh = await shrinkImage(f, 1000);
+      await Store.addAlbumPhoto({ name: f.name || '照片', dataUrl: sh.dataUrl, blob: sh.blob });
       ok++;
     } catch (e) {
       console.warn(e);
       toast(e && e.message ? e.message : '这张照片存不下了');
     }
   }
-  writeAlbum(album);
-  await refreshPhotos();
-  renderAlbum(root); updatePhotoCount(root);
+  await renderAlbum(root);
+  updatePhotoCount(root);
   Sound.pop();
   if (ok) toast('已放进相片簿 ' + ok + ' 张照片');
 }
@@ -865,7 +1094,10 @@ function shrinkImage(file, max) {
         const cx = c.getContext('2d');
         cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
         cx.drawImage(img, 0, 0, w, h);
-        try { res(c.toDataURL('image/jpeg', 0.85)); } catch (e) { res(fr.result); }
+        let dataUrl;
+        try { dataUrl = c.toDataURL('image/jpeg', 0.85); } catch (e) { dataUrl = fr.result; }
+        if (c.toBlob) c.toBlob(b => res({ dataUrl: dataUrl, blob: b || null }), 'image/jpeg', 0.85);
+        else res({ dataUrl: dataUrl, blob: null });
       };
       img.onerror = rej;
       img.src = fr.result;
