@@ -2,13 +2,23 @@
 
 一个仿千禧年（2000 年代）博客风格的生日网站：**仿 Windows XP 桌面 → 双击「生日快乐博客」图标 → 开屏「祝问问生日快乐」→ 进入红金喜庆的博客主页**，朋友们可以在里面上传照片、写留言、抽签、听生日歌。
 
+## 🟢 线上地址
+
+**https://c2h2ffr4vy-a11y.github.io/wenwen-birthday-blog/**
+
+（GitHub Pages 发布，来源＝`main` 分支根目录；往仓库推一次代码就会自动重新发布）
+
+直达参数：`?auto=blog` 直接进博客 ｜ `?auto=blog&fast=1` 跳过开屏 ｜ `?auto=blog&fast=1#post-guest` 直接到留言簿
+
 ---
 
 ## 一、怎么打开
 
-**方式 1（最简单）**：双击 `index.html`，用 Edge / Chrome 打开即可。全程离线，不联网也能用。
+**方式 1（最简单）**：双击 `index.html`，用 Edge / Chrome 打开即可。全程离线，不联网也能用（此时数据存在本机浏览器里）。
 
-**方式 2（推荐给朋友）**：把整个文件夹上传到任意静态托管（GitHub Pages / Vercel / Netlify / 自己的服务器），把网址发到群里。手机浏览器同样能正常显示。
+**方式 2（推荐给朋友）**：**https://c2h2ffr4vy-a11y.github.io/wenwen-birthday-blog/** —— GitHub Pages 发布，任何人打开都能留言传图、看到别人的留言。
+
+**方式 3**：把 `site/` 目录上传到任意静态托管（GitHub Pages / Vercel / Netlify / 腾讯云 COS 静态托管）。
 
 ### 几个实用的网址参数
 
@@ -50,35 +60,61 @@
 
 ---
 
-## 三、数据存在哪里（重要）
+## 三、数据存在哪里（已接入 Supabase 云端）
 
-按当前方案，**留言和照片保存在「打开这个页面的那台电脑的浏览器里」**，不上传任何服务器。
+**留言和照片现在存在 Supabase 云端，所有访客互相可见。**
 
-- 留言文字 → `localStorage` 的 `wenwen_gb_v1`
-- 照片 → 优先 `IndexedDB`（`wenwen_birthday`）；用 `file://` 打开时浏览器禁用 IndexedDB，会自动降级存到 `localStorage` 的 `wenwen_photos_v1`
-- 相册索引 → `wenwen_album_v1`；计数器 → `wenwen_cnt_v1`
+| 项目 | 值 |
+|---|---|
+| Supabase 项目 | https://supabase.com/dashboard/project/tmmrulmymzffrmnkozvd |
+| 组织 / 项目 | WenwenBirthday / wenwen-birthday-blog（Asia-Pacific 区域，Free 计划） |
+| API 地址 | `https://tmmrulmymzffrmnkozvd.supabase.co` |
+| 前端公钥 | `sb_publishable_hiPnOUgd78SlvRv5ELAtMg_vq28jHdo`（**publishable key，本来就是给前端用的，可以公开**） |
+| 照片存储桶 | `birthday-photos`（公开读） |
 
-因此：
+> ⚠️ `secret key`（`sb_secret_...`）**不要**给前端，也不要发到聊天里。本项目全程只用了 publishable key。
 
-- ✅ 本机打开、自己写留言传图 → 完全可用，刷新和重开浏览器都不会丢
-- ⚠️ **别人通过公网网址访问时，Ta 的留言只存在 Ta 自己的浏览器里，互相看不到**
-- ⚠️ 清除浏览器数据 / 用无痕模式会清掉留言和照片
+### 数据表
 
-### 想让「所有人真的能互相看到留言」，需要接一个后端
-
-改动量很小，主要是把 `assets/js/app.js` 里这几个函数换成联网读写：
-
-| 函数 | 现在 | 改成 |
+| 表 | 用途 | 关键字段 |
 |---|---|---|
-| `readMessages()` / `writeMessages(list)` | 读写 localStorage | 读写云端表（如 Supabase / JSONBin / LeanCloud 的数据库） |
-| `PhotoStore.put() / .all() / .del()` | 写 IndexedDB / localStorage | 照片上传到对象存储，只把 URL 存进消息记录 |
-| `readAlbum()` / `writeAlbum(l)` | 读写 localStorage | 同上，走云端 |
+| `messages` | 留言 | `id` / `name` / `face` / `tag` / `body` / `author_id` / `created_at` |
+| `photos` | 留言配图 + 相片簿 | `id` / `path` / `kind`(msg\|album) / `message_id` / `author_id` |
+| `visit_counter` | 访问计数（单行） | `visits` / `today` / `today_count` |
+| `bump_counter()` | 计数自增函数（RPC） | — |
 
-接入前记得：给云端加一条最基本的写入校验（别让任何人都能删别人的留言），并确认对方平台的 CORS 与容量规则。
+建表 / RLS / 存储桶 / 授权的完整脚本在 **`supabase/schema.sql`**，可重复执行（全部幂等）。
+
+### 权限规则（RLS）
+
+- 任何人**可读**全部留言和照片
+- 任何人**可写**自己的留言和照片
+- **只有作者本人能删**：前端会带一个自定义头 `x-author-id`（存在各自浏览器里的随机标识），SQL 策略用 `current_setting('request.headers')` 校验，所以别人的留言你删不掉
+- 存储对象路径统一是 `<作者标识>/…`，所以也只能删自己的照片
+
+### 断网兜底
+
+云端请求失败时（断网 / Supabase 挂了），前端会自动退回本地模式：留言和照片存进浏览器 `localStorage` / `IndexedDB`，页面顶部的小标会变成「⚠ 云端没连上，已切回本地模式」。联网后刷新即恢复云端。
+
+### 自己看数据
+
+- Supabase Dashboard → **Table Editor** 看 `messages` / `photos` 的实时内容
+- **Storage → birthday-photos** 看所有照片
+- Dashboard → SQL Editor 可以手动改数据
+
+### 想换成自己的 Supabase
+
+1. 新建项目（免费版即可），把 **Settings → API → Publishable key** 和 **Project URL** 拿到
+2. 在 SQL Editor 跑一遍 `supabase/schema.sql`
+3. 把 `assets/js/app.js` 顶部 `const SUPABASE = {...}` 里的 `url` 和 `key` 换掉
+4. 重新部署即可
 
 ---
 
 ## 四、想改点什么
+
+> **改完怎么上线**：本地这份是主副本。把改动推到 GitHub 仓库 `c2h2ffr4vy-a11y/wenwen-birthday-blog` 的 `main` 分支即可，Pages 会自动重新发布（一般 1 分钟内生效）。
+> 直接用网页端「Add file → Upload files」覆盖对应文件即可；文件多的话告诉我，我用 GitHub 连接器推。
 
 | 想改 | 改哪里 |
 |---|---|
