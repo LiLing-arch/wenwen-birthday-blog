@@ -78,7 +78,8 @@ button{font-family:inherit;font-size:inherit;}
 .dicon.sel .lbl{background:var(--red);text-shadow:none;}
 
 #desktopHint{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);color:#fff;z-index:5;
-  background:rgba(0,0,0,.28);padding:6px 16px;border-radius:20px;font-size:13px;letter-spacing:.5px;
+  width:max-content;max-width:92vw;text-align:center;
+  background:rgba(0,0,0,.28);padding:6px 18px;border-radius:20px;font-size:13px;letter-spacing:.5px;
   text-shadow:1px 1px 2px #000;animation:hintPulse 2.4s ease-in-out infinite;}
 #desktopHint b{color:#ffe9a8;}
 @keyframes hintPulse{0%,100%{opacity:.75;}50%{opacity:1;}}
