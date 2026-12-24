@@ -686,10 +686,10 @@ function initBlog(body) {
   const cd = $('#cdText', root);
   if (cd) {
     const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const b = new Date(now.getFullYear(), 11, 21);          // 生日：12月21日
-    let next = b; if (next < today) next = new Date(now.getFullYear() + 1, 11, 21);
+    const b = new Date(now.getFullYear(), 0, 6);            // 生日：1月6日
+    let next = b; if (next < today) next = new Date(now.getFullYear() + 1, 0, 6);
     const days = Math.round((next - today) / 86400000);
-    cd.textContent = days === 0 ? '今天就是生日！' : '还有 ' + days + ' 天';
+    cd.textContent = days === 0 ? '今天就是生日！' : '距离01.06还有 ' + days + ' 天';
   }
 
   /* --- 音乐盒 --- */
